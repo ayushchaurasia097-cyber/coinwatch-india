@@ -1,115 +1,188 @@
-const marketBody = document.getElementById("marketBody");
-const searchInput = document.getElementById("searchInput");
-const currencySelect = document.getElementById("currencySelect");
-const refreshBtn = document.getElementById("refreshBtn");
-const statusMsg = document.getElementById("statusMsg");
-const allTab = document.getElementById("allTab");
-const watchlistTab = document.getElementById("watchlistTab");
-const watchCount = document.getElementById("watchCount");
-
-let coinsData = [];
-let showOnlyWatchlist = false;
-let watchlist = JSON.parse(localStorage.getItem("coinWatchlist")) || [];
-
-function updateWatchCount() {
-    watchCount.textContent = watchlist.length;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-async function fetchMarketData() {
-    const currency = currencySelect.value;
-    statusMsg.textContent = "Fetching latest prices...";
-
-    try {
-        const apiBase = "https://coingecko.com";
-        const url = `${apiBase}?vs_currency=${currency}&order=market_cap_desc&per_page=20&page=1`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("API limit reached");
-
-        coinsData = await response.json();
-        const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        statusMsg.textContent = `Showing top 20 assets • Updated at ${timeNow}`;
-        renderTable();
-    } catch (err) {
-        statusMsg.textContent = "Could not refresh right now (API rate limit). Try again in 30 seconds.";
-    }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    line-height: 1.5;
 }
 
-function renderTable() {
-    const query = searchInput.value.toLowerCase().trim();
-    const symbolChar = currencySelect.value === "inr" ? "₹" : "$";
-
-    const filtered = coinsData.filter((coin) => {
-        const matchesSearch =
-            coin.name.toLowerCase().includes(query) || coin.symbol.toLowerCase().includes(query);
-        const matchesTab = showOnlyWatchlist ? watchlist.includes(coin.id) : true;
-        return matchesSearch && matchesTab;
-    });
-
-    if (filtered.length === 0) {
-        marketBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">No matching coins found.</td></tr>`;
-        return;
-    }
-
-    marketBody.innerHTML = filtered
-        .map((coin) => {
-            const change = coin.price_change_percentage_24h || 0;
-            const changeClass = change >= 0 ? "pos" : "neg";
-            const sign = change >= 0 ? "+" : "";
-            const isSaved = watchlist.includes(coin.id);
-
-            return `
-                <tr>
-                    <td>
-                        <div class="coin-cell">
-                            <img src="${coin.image}" alt="${coin.name}">
-                            <div>
-                                <strong>${coin.name}</strong>
-                                <div class="symbol">${coin.symbol}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td>${symbolChar}${coin.current_price.toLocaleString()}</td>
-                    <td class="${changeClass}">${sign}${change.toFixed(2)}%</td>
-                    <td>${symbolChar}${(coin.market_cap / 1e9).toFixed(2)}B</td>
-                    <td>
-                        <button class="star-btn ${isSaved ? "saved" : ""}" onclick="toggleWatch('${coin.id}')">
-                            ${isSaved ? "Saved" : "+ Watch"}
-                        </button>
-                    </td>
-                </tr>
-            `;
-        })
-        .join("");
+.navbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 20px;
 }
 
-window.toggleWatch = function (id) {
-    if (watchlist.includes(id)) {
-        watchlist = watchlist.filter((item) => item !== id);
-    } else {
-        watchlist.push(id);
-    }
-    localStorage.setItem("coinWatchlist", JSON.stringify(watchlist));
-    updateWatchCount();
-    renderTable();
-};
+.nav-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-searchInput.addEventListener("input", renderTable);
-currencySelect.addEventListener("change", fetchMarketData);
-refreshBtn.addEventListener("click", fetchMarketData);
+.brand {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
 
-allTab.addEventListener("click", () => {
-    showOnlyWatchlist = false;
-    allTab.classList.add("active");
-    watchlistTab.classList.remove("active");
-    renderTable();
-});
+.tag {
+    font-size: 11px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    vertical-align: middle;
+}
 
-watchlistTab.addEventListener("click", () => {
-    showOnlyWatchlist = true;
-    watchlistTab.classList.add("active");
-    allTab.classList.remove("active");
-    renderTable();
-});
+.controls {
+    display: flex;
+    gap: 10px;
+}
 
-updateWatchCount();
-fetchMarketData();
+select, .btn-outline {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-outline:hover {
+    background: #f1f5f9;
+}
+
+.wrapper {
+    max-width: 920px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+#searchInput {
+    flex: 1;
+    min-width: 240px;
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.tab {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+.status {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.table-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+.coin-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coin-cell img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+}
+
+.symbol {
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.pos {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.neg {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.star-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.star-btn.saved {
+    background: #fef9c3;
+    border-color: #eab308;
+    color: #854d0e;
+    font-weight: 600;
+}
