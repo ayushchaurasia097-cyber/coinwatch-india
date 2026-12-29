@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoinWatch India — Live Market Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <span class="brand">CoinWatch <span class="tag">IN</span></span>
+            <div class="controls">
+                <select id="currencySelect" aria-label="Select Currency">
+                    <option value="inr" selected>INR (₹)</option>
+                    <option value="usd">USD ($)</option>
+                </select>
+                <button id="refreshBtn" class="btn-outline">Refresh</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="wrapper">
+        <section class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search Bitcoin, Solana, Ethereum...">
+            <div class="tabs">
+                <button id="allTab" class="tab active">All Coins</button>
+                <button id="watchlistTab" class="tab">Watchlist (<span id="watchCount">0</span>)</button>
+            </div>
+        </section>
+
+        <p id="statusMsg" class="status">Loading live market data...</p>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Coin</th>
+                        <th>Price</th>
+                        <th>24h Change</th>
+                        <th>Market Cap</th>
+                        <th>Watch</th>
+                    </tr>
+                </thead>
+                <tbody id="marketBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
