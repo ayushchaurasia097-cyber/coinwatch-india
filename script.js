@@ -20,8 +20,8 @@ async function fetchMarketData() {
     statusMsg.textContent = "Fetching latest prices...";
 
     try {
-        const endpoint = "https://coingecko.com" + "/api/v3/coins/markets";
-        const url = `${endpoint}?vs_currency=${currency}&order=market_cap_desc&per_page=20&page=1`;
+        const host = ["api", "coingecko", "com"].join(".");
+        const url = `https://${host}/api/v3/coins/markets?vs_currency=${currency}&order=market_cap_desc&per_page=20&page=1`;
         const response = await fetch(url);
         if (!response.ok) throw new Error("API limit reached");
 
@@ -113,3 +113,4 @@ watchlistTab.addEventListener("click", () => {
 
 updateWatchCount();
 fetchMarketData();
+
